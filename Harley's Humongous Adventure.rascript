@@ -6,12 +6,21 @@ function stage() => byte(0x1C09)
 function livesModifier() => byte(0x24B8)
 function healthModifier() => byte(0x24BA)
 function playerFinishedStage(stg = 0) => stage() == stg && playerHasFinishedStage()
-function playerHasFinishedStage() => byte(0x001c3d) == 0x01 && prev(byte(0x001c3d)) == 0x00
+function playerHasFinishedStage() => byte(0x001c3d) >= 0x01 && prev(byte(0x001c3d)) == 0x00
 function userIsNotPlayingTheGame() => byte(0x003738) != 0x06
 function cheatModeOff() => byte(0x1BD3) == 0
 function userHasKilledAMonster() => byte(0x00abdc) > 0
-function bossHasDied() => byte(0x001c68) == 0xff && prev(byte(0x001c68)) != 0xff
 function bubbleState() => byte(0x004a54)
+function userHasReachedFlagInPlayroom1() => word(0x000060) >= 0x2de6 && prev(word(0x000060)) < 0x2de6
+function beginningOfPlayroom() => word(0x000060) <= 0x00de && stage() == 2
+
+function beginningOfStage1() => stage() == 1 && word(0x00005c) < 0x0200
+function beginningOfStage6() => stage() == 6 && word(0x00005c) > 0x0500
+function beginningOfStage12() => stage() == 12 && word(0x000060) < 0x0100 && word(0x00005c) > 0x0950
+
+function boss1Died() => byte(0x001c65) == 0xff && byte(0x001c67) == 0xff && (prev(byte(0x001c65)) < 0xff || prev(byte(0x001c67)) < 0xff)
+function boss2Died() => byte(0x001c63) == 0xff && byte(0x001c69) == 0xff && (prev(byte(0x001c63)) < 0xff || prev(byte(0x001c69)) < 0xff)
+function boss3Died() => byte(0x001c61) == 0xff && prev(byte(0x001c61)) < 0xff
 
 
 
@@ -20,11 +29,11 @@ achievement(title = "Setting Yourself Up for Success", description = "Finish the
       stage() == 0 && livesModifier() == 4 && healthModifier() == 10 && (prev(healthModifier()) < 10 || prev(livesModifier()) == 3)
 )
     
-achievement(title = "Pacifist: Bouncy Balls Included", description = "Defeat Playroom 1 without popping a single ball", 
-    points = 5, id = 653099, badge = "745487", trigger = 
-      stage() == 2 && !userIsNotPlayingTheGame() &&
-      disable_when(userHasKilledAMonster(), stage() != 2 || userIsNotPlayingTheGame()) &&
-      trigger_when(playerHasFinishedStage())
+achievement(title = "Bouncy Balls All the Way Down", description = "Pop every bouncy ball in Playroom 1 before hitting the flag, without dying", 
+    points = 5, id = 653099, badge = "747522", trigger = 
+    !userIsNotPlayingTheGame() &&
+      never(livesModifier() < prev(livesModifier()) || userIsNotPlayingTheGame() || userHasReachedFlagInPlayroom1()) &&
+      measured(repeated(37, byte(0x00abdc) > prev(byte(0x00abdc))), stage() == 2 && word(0x000060) <= 0x2de6)
     )
     
 
@@ -36,17 +45,17 @@ achievement(title = "Call the Exterminator", id = 653100, badge = "745371",
     once(playerFinishedStage(3)) && 
     once(playerFinishedStage(4)) && 
     never(userIsNotPlayingTheGame()) && 
-    stage() == 5 && trigger_when(bossHasDied()))
+    stage() == 5 && trigger_when(boss1Died()))
      
 achievement(title = "Flawless Act 1",
  description = "Complete the first 5 stages and the first boss without dying.",
  points = 25, id = 653108, badge = "745375",
- trigger =  once(playerFinishedStage(1)) && never(healthModifier() < 1) && unless(stage() == 1) &&
+ trigger =  once(playerFinishedStage(1)) && disable_when(livesModifier() < prev(livesModifier()), beginningOfStage1()) &&
     once(playerFinishedStage(2)) && 
     once(playerFinishedStage(3)) && 
     once(playerFinishedStage(4)) && 
     never(userIsNotPlayingTheGame()) &&
-    stage() == 5 && trigger_when(bossHasDied()))
+    stage() == 5 && trigger_when(boss1Died()))
 
 
 achievement(title = "Pacifist: Bubble Bath", description = "Finish the bathroom without defeating a single enemy", 
@@ -72,18 +81,18 @@ achievement(title = "Wait... Again?",
     once(playerFinishedStage(9)) && 
     once(playerFinishedStage(10)) && 
     never(userIsNotPlayingTheGame()) &&
-    stage() == 11 && trigger_when(bossHasDied()))
+    stage() == 11 && trigger_when(boss2Died()))
     
 achievement(title = "Flawless Act 2",
  description = "Complete the second 5 stages and the second boss without dying.",
  points = 25, id = 653109, badge = "745376",
- trigger =  once(playerFinishedStage(6)) && never(healthModifier() < 1) && unless(stage() == 6) &&
+ trigger =  once(playerFinishedStage(6)) && disable_when(livesModifier() < prev(livesModifier()), beginningOfStage6())  &&
     once(playerFinishedStage(7)) && 
     once(playerFinishedStage(8)) && 
     once(playerFinishedStage(9)) && 
     once(playerFinishedStage(10)) && 
     never(userIsNotPlayingTheGame()) &&
-    stage() == 11 && trigger_when(bossHasDied()))
+    stage() == 11 && trigger_when(boss2Died()))
     
 achievement(title = "Is This Still a Rat?",
  description = "Complete the final 5 stages, culminating in defeating the rat for the final time and beating the game.",
@@ -94,18 +103,19 @@ achievement(title = "Is This Still a Rat?",
     once(playerFinishedStage(15)) && 
     once(playerFinishedStage(16)) && 
     never(userIsNotPlayingTheGame()) &&
-    stage() == 16 && trigger_when(bossHasDied()))
+    stage() == 17 && trigger_when(boss3Died()))
 
 achievement(title = "Flawless Act 3",
  description = "Complete the third 5 stages and the final boss without dying.",
  points = 25, id = 653110, badge = "745377",
- trigger =  once(playerFinishedStage(12)) && never(healthModifier() < 1) && unless(stage() == 12) &&
+ trigger =  once(playerFinishedStage(12)) && disable_when(livesModifier() < prev(livesModifier()), beginningOfStage12()) &&
     once(playerFinishedStage(13)) && 
     once(playerFinishedStage(14)) && 
     once(playerFinishedStage(15)) && 
     once(playerFinishedStage(16)) && 
     never(userIsNotPlayingTheGame()) &&
-    stage() == 17 && trigger_when(bossHasDied()))
+    stage() == 17 && trigger_when(boss3Died()))
+    
 
 
 achievement(title = "What Do I Do with All These Lives?", description = "Have 9 lives at any point in the game", 
@@ -115,7 +125,7 @@ achievement(title = "What Do I Do with All These Lives?", description = "Have 9 
 
 achievement(title = "I Am the Exterminator", description = "Beat the game with 9 lives", 
     points = 10, id = 653106, badge = "745397", trigger = 
-      stage() == 16 && livesModifier() == 9 && cheatModeOff() && trigger_when(bossHasDied())
+      stage() == 16 && livesModifier() == 9 && cheatModeOff() && trigger_when(boss3Died())
     )
     
 
