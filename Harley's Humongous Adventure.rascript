@@ -216,18 +216,27 @@ for w in weapons {
             trigger = w.memory == 0x99 && prev(w.memory) < 0x99 && !userIsNotPlayingTheGame()
         )
 }
+function playerCloseTo(x, y) {
 
-function player_close_to(x, y) {
+    min_x = 0
+    min_y = 0
+    
     max_x = x + 0x0015
     max_y = y + 0x0025
-    min_x = x - 0x0015
-    min_y = y - 0x0025
+    
+
+    if (x > 0x0015) {
+        min_x = x - 0x0015  
+    }
+    if (y > 0x0025) {
+        min_y = y - 0x0025  
+    }
     px = player_x()
     py = player_y()
     return px > min_x && px < max_x && py > min_y && py < max_y
 }
 
-function lifeUp(level, xcoord, ycoord) => stage() == level &&  livesModifier() > prev(livesModifier()) && player_close_to(xcoord, ycoord)
+function lifeUp(level, xcoord, ycoord) => stage() == level &&  (livesModifier() > prev(livesModifier()) || livesModifier() == 0x09) && playerCloseTo(xcoord, ycoord)
 
 
 // reach the bottom of the bathtub
@@ -251,14 +260,12 @@ achievement(title = "B3", description = "Collect all 47 nuts in the lab", points
 
 // get the 2 life ups in playroom 2
 
-lifeup_1_playroom_2_x = 0x01
-lifeup_1_playroom_2_y = 0x02
-lifeup_2_playroom_2_x = 0x03
-lifeup_2_playroom_2_y = 0x04
+lifeup_1_playroom_2_x = 0x0178
+lifeup_1_playroom_2_y = 0x02b0
+lifeup_2_playroom_2_x = 0x116e
+lifeup_2_playroom_2_y = 0x017e
 
-// playroom_lives = [lifeUp(3, lifeup_1_playroom_2_x, lifeup_1_playroom_2_y), lifeUp(3, lifeup_2_playroom_2_x, lifeup_2_playroom_2_y)]
-playroom_lives = [stage() == 3 &&  livesModifier() > prev(livesModifier()) && player_close_to(0x04, 0x05), player_close_to(0x38, 0x47)]
-
+playroom_lives = [lifeUp(3, lifeup_1_playroom_2_x, lifeup_1_playroom_2_y), lifeUp(3, lifeup_2_playroom_2_x, lifeup_2_playroom_2_y)]
 achievement(title = "B4", description = "Collect both lives in playroom 2 without dying", points = 3, 
     trigger = tally(2, playroom_lives) && unless(userIsNotPlayingTheGame()))
 
@@ -324,7 +331,7 @@ achievement(title = "B37", description = "Collect all 47 nuts in the lab", point
 // get 400 nuts in a single run
 
 achievement(title = "B47", description = "Collect 400 nuts in a single playthrough", points = 25, 
-    trigger = measured(repeated(400, numNuts() == prev(numNuts()) + 1), format="percent") && unless(userIsNotPlayingTheGame()))
+    trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && unless(userIsNotPlayingTheGame()))
 
 // beat 350k score in a run
 
