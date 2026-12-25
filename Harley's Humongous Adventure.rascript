@@ -26,8 +26,8 @@ function boss2Died() => byte(0x001c63) == 0xff && byte(0x001c69) == 0xff && (pre
 function boss3Died() => byte(0x001c61) == 0xff && prev(byte(0x001c61)) < 0xff
 
 function numNuts() => byte(0x24AC)
-
-
+function checkpointNum() => byte(0x001bdb)
+function playerScore() => dword(0x0024b4)
 
 
 achievement(title = "Setting Yourself Up for Success", description = "Finish the Lab with 5 hearts and 4 lives.", 
@@ -218,43 +218,69 @@ for w in weapons {
 }
 function playerCloseTo(x, y) {
 
-    min_x = 0
-    min_y = 0
+    min_x = 1
+    min_y = 1
     
-    max_x = x + 0x0015
+    max_x = x + 0x0020
     max_y = y + 0x0025
     
 
-    if (x > 0x0015) {
-        min_x = x - 0x0015  
+    if (x > 0x0021) {
+        min_x = x - 0x0020  
     }
-    if (y > 0x0025) {
+    if (y > 0x0026) {
         min_y = y - 0x0025  
     }
     px = player_x()
     py = player_y()
-    return px > min_x && px < max_x && py > min_y && py < max_y
+
+    return px > min_x && px < max_x && py > min_y && py < max_y 
 }
 
-function lifeUp(level, xcoord, ycoord) => stage() == level &&  (livesModifier() > prev(livesModifier()) || livesModifier() == 0x09) && playerCloseTo(xcoord, ycoord)
+function playerCloseToWithDelta(x, y) {
 
+    min_x = 1
+    min_y = 1
+    
+    max_x = x + 0x0020
+    max_y = y + 0x0025
+    
+
+    if (x > 0x0021) {
+        min_x = x - 0x0020  
+    }
+    if (y > 0x0026) {
+        min_y = y - 0x0025  
+    }
+    px = player_x()
+    py = player_y()
+    ppx = prev(player_x())
+    ppy = prev(player_y())
+    any_prev = (ppx <= min_x || ppx >= max_x || ppy <= min_y || ppy >= max_y)
+    return px > min_x && px < max_x && py > min_y && py < max_y && (any_prev)
+}
+
+function lifeUp(level, xcoord, ycoord) => stage() == level &&  
+    ((livesModifier() > prev(livesModifier()) && playerCloseTo(xcoord, ycoord)) ||
+    (livesModifier() == 0x09 && playerCloseToWithDelta(xcoord, ycoord))
+function slu(level, x, y) => lifeUp(level, x, y))
 
 // reach the bottom of the bathtub
 
 bottom_of_tub_y = 0x09a0
-achievement(title = "B1", description = "Reach the bottom of the bathtub", points = 1, 
+achievement(title = "Gasping for Air", description = "Reach the bottom of the bathtub", points = 1, id=660916,
     trigger = stage() == 6 && player_y() >= bottom_of_tub_y && prev(player_y()) < bottom_of_tub_y)
 
 // get the life up in the kitchen
 
 kitchen_life_x = 0x00ab
 kitchen_life_y = 0x0067
-achievement(title = "B2", description = "Collect the life in the kitchen", points = 2, 
-    trigger = lifeUp(1, kitchen_life_x, kitchen_life_y))
+achievement(title = "Searching Through the Pantry", description = "Collect the life in the kitchen", points = 2,  id=660917,
+    trigger = slu(1, kitchen_life_x, kitchen_life_y))
 
 // 47 nuts in the lab
 
-achievement(title = "B3", description = "Collect all 47 nuts in the lab", points = 5, 
+achievement(title = "Come Prepared", description = "Collect all 47 nuts in the lab", points = 5,  id=660918,
     trigger = stage() == 0 && numNuts() >= 0x47 && prev(numNuts()) < 0x47)
 
 
@@ -265,73 +291,102 @@ lifeup_1_playroom_2_y = 0x02b0
 lifeup_2_playroom_2_x = 0x116e
 lifeup_2_playroom_2_y = 0x017e
 
+function doubleLifeup(arr) => measured(tally(2, arr)) && never(userIsNotPlayingTheGame()) && never(livesModifier() < prev(livesModifier()))
+
 playroom_lives = [lifeUp(3, lifeup_1_playroom_2_x, lifeup_1_playroom_2_y), lifeUp(3, lifeup_2_playroom_2_x, lifeup_2_playroom_2_y)]
-achievement(title = "B4", description = "Collect both lives in playroom 2 without dying", points = 3, 
-    trigger = tally(2, playroom_lives) && unless(userIsNotPlayingTheGame()))
+achievement(title = "Double Up", description = "Collect both lives in playroom 2 without dying", points = 3,  id=660919,
+    trigger = doubleLifeup(playroom_lives))
 
 // get the life up in the bathtub
 
-bathroom_life_x = 0x00
-bathroom_life_y = 0x00
-achievement(title = "B29", description = "Collect the life in the bathroom", points = 2, 
+bathroom_life_x = 0x0279
+bathroom_life_y = 0x090e
+achievement(title = "Call The Plumber", description = "Collect the life in the bathroom", points = 2,  id=660920,
     trigger = lifeUp(6, bathroom_life_x, bathroom_life_y))
 
 // get 2 lives in lib1
 
-lifeup_1_lib1_x = 0x00
-lifeup_1_lib1_y = 0x00
-lifeup_2_lib1_x = 0x00
-lifeup_2_lib1_y = 0x00
-achievement(title = "B41", description = "Collect both lives in Library 1 without dying", points = 3, 
-    trigger = repeated(2, (
-        lifeUp(7, lifeup_1_lib1_x, lifeup_1_lib1_y)) || lifeUp(7, lifeup_2_lib1_x, lifeup_2_lib1_y)
-    ) && unless(livesModifier() < prev(livesModifier())) && unless(userIsNotPlayingTheGame()))
+lifeup_1_lib2_x = 0x0558
+lifeup_1_lib2_y = 0x09e7
+lifeup_2_lib2_x = 0x057c
+lifeup_2_lib2_y = 0x0667
+lib2_lives = [lifeUp(7, lifeup_1_lib2_x, lifeup_1_lib2_y), lifeUp(7, lifeup_2_lib2_x, lifeup_2_lib2_y)]
+achievement(title = "Who Needs This Many Pencils?", description = "Collect both lives in Library 2 without dying", points = 3,  id=660921,
+    trigger = doubleLifeup(lib2_lives))
 
 // get the life up in the kids room 1
 
-kids_life_x = 0x00
-kids_life_y = 0x00
-achievement(title = "B22", description = "Collect the life in Harley's room 1", points = 2, 
+kids_life_x = 0x235f
+kids_life_y = 0x0147
+achievement(title = "Betwixt Two Flags", description = "Collect the life in Harley's room 1", points = 2,  id=660922,
     trigger = lifeUp(9, kids_life_x, kids_life_y))
 
 // get the life in the attic
 
-attic_life_x = 0x00
-attic_life_y = 0x00
-achievement(title = "B23", description = "Collect the life in the attic", points = 2, 
+attic_life_x = 0x071d
+attic_life_y = 0x0689
+achievement(title = "On Life Suport", description = "Collect the life in the attic", points = 3,  id=660923,
     trigger = lifeUp(12, attic_life_x, attic_life_y))
 
-// get the life in roof 1
-roof_1_life_x = 0x00
-roof_1_life_y = 0x00
-achievement(title = "B24", description = "Collect the life on Roof 1", points = 2, 
-    trigger = lifeUp(13, roof_1_life_x, roof_1_life_y))
-
 // get the life in roof 2
-roof_2_life_x = 0x00
-roof_2_life_y = 0x00
-achievement(title = "B25", description = "Collect the life on Roof 2", points = 2, 
+roof_2_life_x = 0x0051
+roof_2_life_y = 0x0857
+achievement(title = "Thanks, Mr. Squirrel", description = "Collect the life on Roof 2", points = 2,  id=660924,
     trigger = lifeUp(14, roof_2_life_x, roof_2_life_y))
 
 // get 2 lives in lab 2
 
-lifeup_1_lab2_x = 0x00
-lifeup_1_lab2_y = 0x00
-lifeup_2_lab2_x = 0x00
-lifeup_2_lab2_y = 0x00
-achievement(title = "B46", description = "Collect both lives in Lab 2 without dying", points = 3, 
-    trigger = repeated(2, (
-        lifeUp(16, lifeup_1_lab2_x, lifeup_1_lab2_y)) || lifeUp(16, lifeup_2_lab2_x, lifeup_2_lab2_y)
-    ) && unless(livesModifier() < prev(livesModifier())) && unless(userIsNotPlayingTheGame()))
+lifeup_1_lab2_x = 0x057c
+lifeup_1_lab2_y = 0x0497
+lifeup_2_lab2_x = 0x0180
+lifeup_2_lab2_y = 0x0097
+lab2_lives = [lifeUp(16, lifeup_1_lab2_x, lifeup_1_lab2_y), lifeUp(16, lifeup_2_lab2_x, lifeup_2_lab2_y)]
+achievement(title = "Ready Or Not", description = "Collect both lives in Lab 2 without dying", points = 3,  id=660925,
+    trigger = doubleLifeup(lab2_lives))
 
 // get all 53 nuts in the attic
-achievement(title = "B37", description = "Collect all 47 nuts in the lab", points = 5, 
-    trigger = stage() == 12 && numNuts() >= 53 && prev(numNuts()) < 53)
+achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts in the attic", points = 10,  id=660929,
+    trigger = stage() == 12 && numNuts() >= 0x53 && prev(numNuts()) < 0x53)
 
 // get 400 nuts in a single run
 
-achievement(title = "B47", description = "Collect 400 nuts in a single playthrough", points = 25, 
-    trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && unless(userIsNotPlayingTheGame()))
+achievement(title = "My Collection is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 25,  id=660926,
+    trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && never(userIsNotPlayingTheGame()))
 
 // beat 350k score in a run
+achievement(title = "Not Today, Greg", description = "Beat the game with 350,000, taking the high score", points = 25,  id=660928,
+    trigger = playerScore() >= 0x350000 && boss3Died())
 
+// get every checkpoint
+function cp(stg, i) => stage() == stg && checkpointNum() == i && prev(checkpointNum()) == (i - 1)
+
+cps = [
+    cp(1, 1),
+    cp(1, 2),
+    cp(2, 1),
+    cp(2, 2),
+    cp(3, 1),
+    cp(3, 2),
+    cp(3, 3),
+    cp(4, 1),
+    cp(6, 1),
+    cp(7, 1),
+    cp(7, 2),
+    cp(8, 1),
+    cp(8, 2),
+    cp(8, 3),
+    cp(8, 4),
+    cp(8, 5),
+    cp(9, 1),
+    cp(10, 1),
+    cp(13, 1),
+    cp(13, 2),
+    cp(14, 1),
+    cp(15, 1),
+    cp(15, 2),
+    cp(16, 1),
+    cp(16, 2)
+]
+
+achievement("Check, Please!", description = "Hit every single checkpoint bell in the game", points = 10, type = "missable", id=660927,
+    trigger = measured(tally(26, cps)) && never(userIsNotPlayingTheGame()))
