@@ -8,6 +8,8 @@ function healthModifier() => byte(0x24BA)
 function playerFinishedStage(stg = 0) => stage() == stg && playerHasFinishedStage()
 function playerHasFinishedStage() => byte(0x001c3d) >= 0x01 && prev(byte(0x001c3d)) == 0x00
 function userIsNotPlayingTheGame() => byte(0x003738) != 0x06
+
+function userIsNotPlayingTheGameOrGameoverScreen() => (byte(0x003738) != 0x06 && byte(0x003738) != 0x09) 
 function cheatModeOff() => byte(0x1BD3) == 0
 function userHasKilledAMonster() => byte(0x00abdc) > 0
 function bubbleState() => byte(0x004a54)
@@ -50,17 +52,18 @@ achievement(title = "Call the Exterminator", id = 653100, badge = "745371",
     once(playerFinishedStage(2)) && 
     once(playerFinishedStage(3)) && 
     once(playerFinishedStage(4)) && 
+    never(userIsNotPlayingTheGameOrGameoverScreen()) &&
     stage() == 5 && trigger_when(boss1Died()))
      
 achievement(title = "Flawless Act 1",
- description = "Complete the kitchen, playroom, closet, and the first boss without dying.",
+ description = "Complete the kitchen, playroom, closet, and the first boss without dying with cheat mode off",
  points = 25, id = 653108, badge = "745375",
  trigger =  once(playerFinishedStage(1)) &&
     once(playerFinishedStage(2)) && 
     once(playerFinishedStage(3)) && 
     once(playerFinishedStage(4)) && 
     never(livesModifier() < prev(livesModifier())) &&
-    never(userIsNotPlayingTheGame()) &&
+    never(userIsNotPlayingTheGame()) && cheatModeOff() &&
     stage() == 5 && trigger_when(boss1Died()))
 
 
@@ -86,10 +89,11 @@ achievement(title = "Wait... Again?",
     once(playerFinishedStage(8)) && 
     once(playerFinishedStage(9)) && 
     once(playerFinishedStage(10)) && 
+    never(userIsNotPlayingTheGameOrGameoverScreen()) &&
     stage() == 11 && trigger_when(boss2Died()))
     
 achievement(title = "Flawless Act 2",
- description = "Complete bathroom, library, Harley's room, and the second boss without dying.",
+ description = "Complete bathroom, library, Harley's room, and the second boss without dying with cheat mode off",
  points = 25, id = 653109, badge = "745376",
  trigger =  once(playerFinishedStage(6)) && 
     once(playerFinishedStage(7)) && 
@@ -97,7 +101,7 @@ achievement(title = "Flawless Act 2",
     once(playerFinishedStage(9)) && 
     once(playerFinishedStage(10)) && 
     never(livesModifier() < prev(livesModifier())) &&
-    never(userIsNotPlayingTheGame()) &&
+    never(userIsNotPlayingTheGame()) && cheatModeOff() &&
     stage() == 11 && trigger_when(boss2Died()))
     
 achievement(title = "Is This Still a Rat?",
@@ -108,10 +112,11 @@ achievement(title = "Is This Still a Rat?",
     once(playerFinishedStage(14)) && 
     once(playerFinishedStage(15)) && 
     once(playerFinishedStage(16)) && 
+    never(userIsNotPlayingTheGameOrGameoverScreen()) &&
     stage() == 17 && trigger_when(boss3Died()))
 
 achievement(title = "Flawless Act 3",
- description = "Complete the attic, roof, yard, lab, and the final boss without dying.",
+ description = "Complete the attic, roof, yard, lab, and the final boss without dying with cheat mode off.",
  points = 25, id = 653110, badge = "745377",
  trigger =  once(playerFinishedStage(12)) && 
     once(playerFinishedStage(13)) && 
@@ -119,7 +124,7 @@ achievement(title = "Flawless Act 3",
     once(playerFinishedStage(15)) && 
     once(playerFinishedStage(16)) && 
     never(livesModifier() < prev(livesModifier())) &&
-    never(userIsNotPlayingTheGame()) &&
+    never(userIsNotPlayingTheGame()) && cheatModeOff() &&
     stage() == 17 && trigger_when(boss3Died()))
     
 
@@ -129,7 +134,7 @@ achievement(title = "What Do I Do with All These Lives?", description = "Have 9 
       livesModifier() == 9 && prev(livesModifier()) == 8 && !userIsNotPlayingTheGame()
     )
 
-achievement(title = "I Am the Exterminator", description = "Beat the game with 9 lives", 
+achievement(title = "I Am the Exterminator", description = "Beat the game with 9 lives with cheat mode off", 
     points = 10, id = 653106, badge = "745397", trigger = 
       stage() == 16 && livesModifier() == 9 && cheatModeOff() && trigger_when(boss3Died())
     )
@@ -171,7 +176,7 @@ for l in levels {
     if (l.hasSpeedrunCheevo) {
         achievement(
             title = l.speedrunTitle, 
-            description = format("Beat the level {0} in {1} seconds with cheat mode off (Level select or reset to retry)", l.name, l.speedrunTime), 
+            description = format("Beat the level {0} in {1} seconds with cheat mode off.", l.name, l.speedrunTime), 
             id = l.id,
             badge = l.badge,
             points = 10, 
@@ -345,13 +350,13 @@ achievement(title = "Ready or Not", description = "Collect both lives in Lab 2 w
     trigger = dlu(16, lifeup_1_lab2_x, lifeup_1_lab2_y, lifeup_2_lab2_x, lifeup_2_lab2_y))
 
 // get all 53 nuts in the attic
-achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts in the attic", points = 10,  id=660929, badge = "757944",
+achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts in the attic", points = 25,  id=660929, badge = "757944",
     trigger = stage() == 12 && numNuts() >= 0x53 && prev(numNuts()) < 0x53)
 
 // get 400 nuts in a single run
 
-achievement(title = "My Collection Is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 10,  id=660926, badge = "757941",
-    trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && never(userIsNotPlayingTheGame()))
+achievement(title = "My Collection Is Complete Again", description = "Collect 500 nuts in a single playthrough", points = 10,  id=660926, badge = "757941",
+    trigger = measured(repeated(500, numNuts() > prev(numNuts())), format="percent") && never(userIsNotPlayingTheGame()))
 
 // beat 350k score in a run
 achievement(title = "Not Today, Greg", description = "Beat the game with 350,000, taking the high score", points = 25,  id=660928, badge = "757943",
