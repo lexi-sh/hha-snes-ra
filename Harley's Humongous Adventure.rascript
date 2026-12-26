@@ -260,11 +260,18 @@ function playerCloseToWithDelta(x, y) {
     return px > min_x && px < max_x && py > min_y && py < max_y && (any_prev)
 }
 
-function lifeUp(level, xcoord, ycoord) => stage() == level &&  
-    ((livesModifier() > prev(livesModifier()) && playerCloseTo(xcoord, ycoord)) ||
-    (livesModifier() == 0x09 && playerCloseToWithDelta(xcoord, ycoord))
-function slu(level, x, y) => lifeUp(level, x, y))
+function lifeUpUnder9lives(xcoord, ycoord) => (livesModifier() > prev(livesModifier()) && playerCloseTo(xcoord, ycoord)) 
 
+
+function lifeUp9Lives(xcoord, ycoord) => (livesModifier() == 0x09 && playerCloseToWithDelta(xcoord, ycoord))
+function doubleLifeup(arr) => arr && never(userIsNotPlayingTheGame()) && never(livesModifier() < prev(livesModifier()))
+
+function slu(level, xcoord, ycoord) => stage() == level && tally(1, [lifeUpUnder9lives(xcoord, ycoord), lifeUp9Lives(xcoord, ycoord)]) && never(userIsNotPlayingTheGame()) 
+function dlu(level, xcoord1, ycoord1, xcoord2, ycoord2) {
+    return stage() == level && never(userIsNotPlayingTheGame()) &&
+        (once(lifeUpUnder9lives(xcoord1, ycoord1)) || once(lifeUp9Lives(xcoord1, ycoord1))) &&
+        (once(lifeUpUnder9lives(xcoord2, ycoord2)) || once(lifeUp9Lives(xcoord2, ycoord2)))
+}
 // reach the bottom of the bathtub
 
 bottom_of_tub_y = 0x09a0
@@ -291,18 +298,16 @@ lifeup_1_playroom_2_y = 0x02b0
 lifeup_2_playroom_2_x = 0x116e
 lifeup_2_playroom_2_y = 0x017e
 
-function doubleLifeup(arr) => measured(tally(2, arr)) && never(userIsNotPlayingTheGame()) && never(livesModifier() < prev(livesModifier()))
 
-playroom_lives = [lifeUp(3, lifeup_1_playroom_2_x, lifeup_1_playroom_2_y), lifeUp(3, lifeup_2_playroom_2_x, lifeup_2_playroom_2_y)]
 achievement(title = "Double Up", description = "Collect both lives in playroom 2 without dying", points = 3,  id=660919, badge = "757934",
-    trigger = doubleLifeup(playroom_lives))
+    trigger = dlu(3, lifeup_1_playroom_2_x, lifeup_1_playroom_2_y, lifeup_2_playroom_2_x, lifeup_2_playroom_2_y))
 
 // get the life up in the bathtub
 
 bathroom_life_x = 0x0279
 bathroom_life_y = 0x090e
-achievement(title = "Call The Plumber", description = "Collect the life in the bathroom", points = 2,  id=660920, badge = "757935",
-    trigger = lifeUp(6, bathroom_life_x, bathroom_life_y))
+achievement(title = "Call the Plumber", description = "Collect the life in the bathroom", points = 2,  id=660920, badge = "757935",
+    trigger = slu(6, bathroom_life_x, bathroom_life_y))
 
 // get 2 lives in lib1
 
@@ -310,29 +315,28 @@ lifeup_1_lib2_x = 0x0558
 lifeup_1_lib2_y = 0x09e7
 lifeup_2_lib2_x = 0x057c
 lifeup_2_lib2_y = 0x0667
-lib2_lives = [lifeUp(7, lifeup_1_lib2_x, lifeup_1_lib2_y), lifeUp(7, lifeup_2_lib2_x, lifeup_2_lib2_y)]
 achievement(title = "Who Needs This Many Pencils?", description = "Collect both lives in Library 2 without dying", points = 3,  id=660921, badge = "757936",
-    trigger = doubleLifeup(lib2_lives))
+    trigger = dlu(7, lifeup_1_lib2_x, lifeup_1_lib2_y, lifeup_2_lib2_x, lifeup_2_lib2_y))
 
 // get the life up in the kids room 1
 
 kids_life_x = 0x235f
 kids_life_y = 0x0147
 achievement(title = "Betwixt Two Flags", description = "Collect the life in Harley's room 1", points = 2,  id=660922, badge = "757937",
-    trigger = lifeUp(9, kids_life_x, kids_life_y))
+    trigger = slu(9, kids_life_x, kids_life_y))
 
 // get the life in the attic
 
 attic_life_x = 0x071d
 attic_life_y = 0x0689
 achievement(title = "On Life Suport", description = "Collect the life in the attic", points = 3,  id=660923, badge = "757938",
-    trigger = lifeUp(12, attic_life_x, attic_life_y))
+    trigger = slu(12, attic_life_x, attic_life_y))
 
 // get the life in roof 2
 roof_2_life_x = 0x0051
 roof_2_life_y = 0x0857
 achievement(title = "Thanks, Mr. Squirrel", description = "Collect the life on Roof 2", points = 2,  id=660924, badge = "757939",
-    trigger = lifeUp(14, roof_2_life_x, roof_2_life_y))
+    trigger = slu(14, roof_2_life_x, roof_2_life_y))
 
 // get 2 lives in lab 2
 
@@ -340,9 +344,8 @@ lifeup_1_lab2_x = 0x057c
 lifeup_1_lab2_y = 0x0497
 lifeup_2_lab2_x = 0x0180
 lifeup_2_lab2_y = 0x0097
-lab2_lives = [lifeUp(16, lifeup_1_lab2_x, lifeup_1_lab2_y), lifeUp(16, lifeup_2_lab2_x, lifeup_2_lab2_y)]
-achievement(title = "Ready Or Not", description = "Collect both lives in Lab 2 without dying", points = 3,  id=660925, badge = "757940",
-    trigger = doubleLifeup(lab2_lives))
+achievement(title = "Ready or Not", description = "Collect both lives in Lab 2 without dying", points = 3,  id=660925, badge = "757940",
+    trigger = dlu(16, lifeup_1_lab2_x, lifeup_1_lab2_y, lifeup_2_lab2_x, lifeup_2_lab2_y))
 
 // get all 53 nuts in the attic
 achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts in the attic", points = 10,  id=660929, badge = "757944",
@@ -350,7 +353,7 @@ achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts i
 
 // get 400 nuts in a single run
 
-achievement(title = "My Collection is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 25,  id=660926, badge = "757941",
+achievement(title = "My Collection Is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 25,  id=660926, badge = "757941",
     trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && never(userIsNotPlayingTheGame()))
 
 // beat 350k score in a run
