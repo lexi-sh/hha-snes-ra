@@ -30,16 +30,16 @@ function checkpointNum() => byte(0x001bdb)
 function playerScore() => dword(0x0024b4)
 
 
-achievement(title = "Setting Yourself Up for Success", description = "Finish the Lab with 5 hearts and 4 lives.", 
+achievement(title = "Setting Yourself Up for Success", description = "Get 5 hearts and 4 lives while in the lab the first time.", 
     points = 2, id = 653103, badge = "745784", trigger = 
       stage() == 0 && livesModifier() == 4 && healthModifier() == 10 && (prev(healthModifier()) < 10 || prev(livesModifier()) == 3)
 )
     
-achievement(title = "Bouncy Balls All the Way Down", description = "Pop every bouncy ball in Playroom 1 before hitting the flag, without dying", 
+achievement(title = "Bouncy Balls All the Way Down", description = "Rid the playroom of 37 enemies with the tank without dying", 
     points = 5, id = 653099, badge = "747522", trigger = 
-    !userIsNotPlayingTheGame() &&
-      never(livesModifier() < prev(livesModifier()) || userIsNotPlayingTheGame() || userHasReachedFlagInPlayroom1()) &&
-      measured(repeated(37, byte(0x00abdc) > prev(byte(0x00abdc))), stage() == 2 && player_x() <= 0x2de6)
+    !userIsNotPlayingTheGame() && unless(stage() != 2 || userHasReachedFlagInPlayroom1()) &&
+      never(livesModifier() < prev(livesModifier()) || userIsNotPlayingTheGame() || beginningOfPlayroom()) &&
+      measured(repeated(37, byte(0x00abdc) > prev(byte(0x00abdc))))
     )
     
 
@@ -50,7 +50,6 @@ achievement(title = "Call the Exterminator", id = 653100, badge = "745371",
     once(playerFinishedStage(2)) && 
     once(playerFinishedStage(3)) && 
     once(playerFinishedStage(4)) && 
-    never(userIsNotPlayingTheGame()) && 
     stage() == 5 && trigger_when(boss1Died()))
      
 achievement(title = "Flawless Act 1",
@@ -87,7 +86,6 @@ achievement(title = "Wait... Again?",
     once(playerFinishedStage(8)) && 
     once(playerFinishedStage(9)) && 
     once(playerFinishedStage(10)) && 
-    never(userIsNotPlayingTheGame()) &&
     stage() == 11 && trigger_when(boss2Died()))
     
 achievement(title = "Flawless Act 2",
@@ -110,7 +108,6 @@ achievement(title = "Is This Still a Rat?",
     once(playerFinishedStage(14)) && 
     once(playerFinishedStage(15)) && 
     once(playerFinishedStage(16)) && 
-    never(userIsNotPlayingTheGame()) &&
     stage() == 17 && trigger_when(boss3Died()))
 
 achievement(title = "Flawless Act 3",
@@ -174,7 +171,7 @@ for l in levels {
     if (l.hasSpeedrunCheevo) {
         achievement(
             title = l.speedrunTitle, 
-            description = format("Beat the level {0} in {1} seconds with cheat mode off", l.name, l.speedrunTime), 
+            description = format("Beat the level {0} in {1} seconds with cheat mode off (Level select or reset to retry)", l.name, l.speedrunTime), 
             id = l.id,
             badge = l.badge,
             points = 10, 
@@ -329,7 +326,7 @@ achievement(title = "Betwixt Two Flags", description = "Collect the life in Harl
 
 attic_life_x = 0x071d
 attic_life_y = 0x0689
-achievement(title = "On Life Suport", description = "Collect the life in the attic", points = 3,  id=660923, badge = "757938",
+achievement(title = "On Life Support", description = "Collect the life in the attic", points = 3,  id=660923, badge = "757938",
     trigger = slu(12, attic_life_x, attic_life_y))
 
 // get the life in roof 2
@@ -353,7 +350,7 @@ achievement(title = "A Labyrinth of Pipes", description = "Collect all 53 nuts i
 
 // get 400 nuts in a single run
 
-achievement(title = "My Collection Is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 25,  id=660926, badge = "757941",
+achievement(title = "My Collection Is Complete Again", description = "Collect 400 nuts in a single playthrough", points = 10,  id=660926, badge = "757941",
     trigger = measured(repeated(400, numNuts() > prev(numNuts())), format="percent") && never(userIsNotPlayingTheGame()))
 
 // beat 350k score in a run
@@ -391,5 +388,5 @@ cps = [
     cp(16, 2)
 ]
 
-achievement("Check, Please!", description = "Hit every single checkpoint bell in the game", points = 10, type = "missable", id=660927, badge = "757942",
+achievement("Check, Please!", description = "Hit every single checkpoint bell in the game without using a continue", points = 10, type = "missable", id=660927, badge = "757942",
     trigger = measured(tally(26, cps)) && never(userIsNotPlayingTheGame()))
